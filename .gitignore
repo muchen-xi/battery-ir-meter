@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+
+# 运行产物
+compute/plots/
+*.raw.jsonl
+data_local/
+
+# 视频中间产物（源工程入库，成品在 GitHub Release）
+video/frames*/
+video/stills*/
+video/*.wav
+video/*.mp4
+
+# 第三方资料、固件镜像、数据手册（不入库，见 README）
+firmware/
+*.zip
+*.pdf

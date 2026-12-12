@@ -1,0 +1,9 @@
+# 电脑端（compute/）
+numpy>=2.0
+matplotlib>=3.9
+
+# ESP32_or_PICO/tools/build_cjk16.py
+pillow>=10
+
+# ESP32_or_PICO/tools/log_serial.py（树莓派端另需 smbus2 / spidev，见 Pi_ZeroW/README.md）
+pyserial>=3.5

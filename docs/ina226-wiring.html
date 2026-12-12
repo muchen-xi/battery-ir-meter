@@ -1,0 +1,373 @@
+<meta charset="utf-8">
+<title>INA226 采样接线图</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* 设计计划
+     色彩：冷灰纸面 + 墨色线条；蓝=电流通道，绿=电压采样，红=警示
+     字体：IBM Plex Sans 标题/正文，IBM Plex Mono 数值与图注
+     布局：单列技术文档，主图横跨，下方两栏说明与引脚表 */
+  :root {
+    --bg: #eef1f5;
+    --surface: #ffffff;
+    --ink: #14202b;
+    --muted: #5b6b7a;
+    --line: #c8d2dd;
+    --wire: #24384a;
+    --accent: #0f5cad;
+    --voltage: #1c7a4f;
+    --warn: #b23a2e;
+    --chip: #e4eaf1;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e141a;
+      --surface: #161f28;
+      --ink: #e4ecf3;
+      --muted: #94a5b4;
+      --line: #2c3a47;
+      --wire: #c8d6e2;
+      --accent: #6ea8fe;
+      --voltage: #5fcf9a;
+      --warn: #ff8f7f;
+      --chip: #1d2833;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e141a;
+    --surface: #161f28;
+    --ink: #e4ecf3;
+    --muted: #94a5b4;
+    --line: #2c3a47;
+    --wire: #c8d6e2;
+    --accent: #6ea8fe;
+    --voltage: #5fcf9a;
+    --warn: #ff8f7f;
+    --chip: #1d2833;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.65;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 clamp(40px, 6vw, 80px);
+  }
+  .page { max-width: 1060px; margin: 0 auto; }
+
+  header { padding-block: clamp(32px, 5vw, 56px) clamp(20px, 3vw, 32px); }
+  .eyebrow {
+    margin: 0 0 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .lede { margin: 0; max-width: 62ch; color: var(--muted); font-size: 17px; }
+
+  figure {
+    margin: 0 0 28px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: clamp(12px, 2.5vw, 24px);
+  }
+  figcaption {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .svg-wrap { overflow-x: auto; }
+  .svg-wrap svg { display: block; min-width: 760px; width: 100%; height: auto; }
+
+  .wire { stroke: var(--wire); stroke-width: 2; fill: none; stroke-linecap: round; }
+  .dashv { stroke: var(--voltage); stroke-width: 2; fill: none; stroke-dasharray: 7 6; }
+  .hotline { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+  .node { fill: var(--wire); }
+  .lbl { fill: var(--ink); font-family: var(--mono); font-size: 13px; }
+  .lbl-s { fill: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .lbl-a { fill: var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 500; }
+  .lbl-v { fill: var(--voltage); font-family: var(--mono); font-size: 12px; font-weight: 500; }
+  .title-s { fill: var(--ink); font-family: var(--sans); font-size: 15px; font-weight: 600; }
+  .arrow { fill: var(--accent); }
+  .cross { stroke: var(--warn); stroke-width: 2.5; fill: none; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0 0 30px; padding: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--muted); }
+  .swatch { width: 34px; height: 0; border-top: 3px solid var(--wire); }
+  .swatch.i { border-color: var(--accent); }
+  .swatch.u { border-top-style: dashed; border-color: var(--voltage); }
+  .swatch.g { border-color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-bottom: 30px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+  .card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+  .card p + p { margin-top: 8px; }
+
+  h2.section {
+    margin: 40px 0 14px;
+    font-size: 13px;
+    font-family: var(--mono);
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  th { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  td.mono { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+  td strong { font-weight: 600; }
+
+  pre {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+  pre .c { color: var(--muted); }
+
+  .note {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 14px 18px;
+    border-left: 3px solid var(--warn);
+    background: var(--surface);
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .note b { color: var(--ink); font-weight: 600; }
+
+  @media (max-width: 620px) {
+    body { font-size: 15px; }
+    .svg-wrap svg { min-width: 720px; }
+  }
+</style>
+
+<div class="page">
+  <header>
+    <p class="eyebrow">T-Call · 电池内阻实验 · INA226 R100</p>
+    <h1>INA226 采样接线图</h1>
+    <p class="lede">0.1 Ω 分流电阻串在回路里测电流，VBS 与 GND 并在电池两端测路端电压。电流走串联，电压走并联。</p>
+  </header>
+
+  <figure>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 980 520" role="img" aria-label="INA226 模块的 0.1 欧姆分流电阻串联在电池与负载之间，VBS 飞线到电池正极并接 GND 到电池负极，形成并联电压采样。">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 Z" class="arrow"/>
+          </marker>
+        </defs>
+
+        <!-- 电池 -->
+        <line class="wire" x1="110" y1="195" x2="110" y2="430"/>
+        <line x1="85" y1="195" x2="135" y2="195" stroke="var(--wire)" stroke-width="2.5"/>
+        <line x1="97" y1="208" x2="123" y2="208" stroke="var(--wire)" stroke-width="2.5"/>
+        <text class="lbl" x="110" y="176" text-anchor="middle">12 V 电池</text>
+        <text class="lbl-s" x="142" y="191">+</text>
+        <text class="lbl-s" x="142" y="220">−</text>
+
+        <!-- 上回路：电池 + → IN+ -->
+        <line class="wire" x1="110" y1="195" x2="340" y2="195"/>
+        <!-- 下回路：负载 → 电池 −（在 x=225 处跨过 VBS 虚线，画一个跨线弯） -->
+        <path class="wire" d="M110,430 L213,430 A12,12 0 0 1 237,430 L830,430"/>
+
+        <!-- INA226 模块 -->
+        <rect class="box" x="340" y="125" width="320" height="205" rx="10"/>
+        <text class="title-s" x="500" y="152" text-anchor="middle">INA226 模块</text>
+
+        <!-- R100 -->
+        <line class="wire" x1="340" y1="195" x2="435" y2="195"/>
+        <rect class="box" x="435" y="181" width="130" height="28" rx="4"/>
+        <text class="lbl" x="500" y="200" text-anchor="middle">R100 · 0.1 Ω</text>
+        <line class="wire" x1="565" y1="195" x2="660" y2="195"/>
+        <text class="lbl-s" x="340" y="181">IN+</text>
+        <text class="lbl-s" x="660" y="181" text-anchor="end">IN−</text>
+
+        <!-- VBS 并联到电池 + -->
+        <line class="dashv" x1="465" y1="352" x2="465" y2="475"/>
+        <line class="dashv" x1="465" y1="475" x2="225" y2="475"/>
+        <line class="dashv" x1="225" y1="475" x2="225" y2="195"/>
+        <circle class="node" cx="225" cy="195" r="4"/>
+        <text class="lbl-v" x="250" y="496">VBS → 电池 +（并联测 U）</text>
+
+        <!-- 底部引脚 -->
+        <text class="lbl-s" x="380" y="322" text-anchor="middle">VCC</text>
+        <text class="lbl-s" x="430" y="322" text-anchor="middle">GND</text>
+        <text class="lbl-s" x="465" y="322" text-anchor="middle">VBS</text>
+        <text class="lbl-s" x="505" y="322" text-anchor="middle">SDA</text>
+        <text class="lbl-s" x="555" y="322" text-anchor="middle">SCL</text>
+        <text class="lbl-s" x="625" y="322" text-anchor="middle">ALE</text>
+
+        <line class="wire" x1="380" y1="330" x2="380" y2="352"/>
+        <line class="wire" x1="465" y1="330" x2="465" y2="352"/>
+        <line class="wire" x1="505" y1="330" x2="505" y2="352"/>
+        <line class="wire" x1="555" y1="330" x2="555" y2="352"/>
+        <line class="wire" x1="625" y1="330" x2="625" y2="346"/>
+        <line class="cross" x1="619" y1="346" x2="631" y2="358"/>
+        <line class="cross" x1="631" y1="346" x2="619" y2="358"/>
+
+        <text class="lbl-s" x="380" y="374" text-anchor="middle">→ 3V3</text>
+        <text class="lbl-s" x="505" y="374" text-anchor="middle">→ IO21</text>
+        <text class="lbl-s" x="555" y="374" text-anchor="middle">→ IO22</text>
+        <text class="lbl-s" x="625" y="382" text-anchor="middle">不接</text>
+
+        <!-- GND 到电池 − -->
+        <line class="wire" x1="430" y1="330" x2="430" y2="430"/>
+        <circle class="node" cx="430" cy="430" r="4"/>
+        <text class="lbl-s" x="443" y="392">GND → 电池 −</text>
+
+        <!-- 负载 -->
+        <line class="wire" x1="660" y1="195" x2="830" y2="195"/>
+        <line class="wire" x1="830" y1="195" x2="830" y2="225"/>
+        <rect class="box" x="800" y="225" width="60" height="90" rx="4"/>
+        <path class="wire" d="M830,235 L818,250 L842,265 L818,280 L842,295 L830,305"/>
+        <text class="lbl-s" x="872" y="268">负载</text>
+        <text class="lbl-s" x="872" y="286">电阻箱</text>
+        <line class="wire" x1="830" y1="315" x2="830" y2="430"/>
+
+        <!-- 电流方向 -->
+        <line class="hotline" x1="700" y1="195" x2="770" y2="195" marker-end="url(#arrow)"/>
+        <text class="lbl-a" x="735" y="184" text-anchor="middle">I</text>
+        <line class="hotline" x1="720" y1="430" x2="650" y2="430" marker-end="url(#arrow)"/>
+        <text class="lbl-a" x="685" y="419" text-anchor="middle">I</text>
+      </svg>
+    </div>
+    <figcaption>电流从电池正极出来，穿过模块内的 R100 再进负载，所以 IN+ / IN− 是<b>串联</b>在回路里的；VBS 飞线到电池正极、GND 接电池负极，是<b>并联</b>在电池两端的电压输入，几乎不取电流。</figcaption>
+  </figure>
+
+  <ul class="legend">
+    <li><span class="swatch i"></span>电流路径（串联）</li>
+    <li><span class="swatch u"></span>电压采样（并联）</li>
+    <li><span class="swatch"></span>回路导线</li>
+    <li><span class="swatch g"></span>GND / 电池负极</li>
+  </ul>
+
+  <figure>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 920 240" role="img" aria-label="左图电流表串联在回路中；右图电压表并联在电池两端。">
+        <!-- 左：电流表串联 -->
+        <text class="title-s" x="40" y="30">电流：串联</text>
+        <line class="wire" x1="45" y1="70" x2="45" y2="180"/>
+        <line x1="28" y1="70" x2="62" y2="70" stroke="var(--wire)" stroke-width="2.5"/>
+        <line x1="35" y1="80" x2="55" y2="80" stroke="var(--wire)" stroke-width="2.5"/>
+        <line class="wire" x1="45" y1="70" x2="105" y2="70"/>
+        <circle class="box" cx="128" cy="70" r="22"/>
+        <text class="lbl" x="128" y="76" text-anchor="middle">A</text>
+        <line class="wire" x1="150" y1="70" x2="215" y2="70"/>
+        <rect class="box" x="215" y="55" width="70" height="30" rx="3"/>
+        <path class="wire" d="M225,70 L240,58 L255,82 L270,58 L285,70"/>
+        <line class="wire" x1="285" y1="70" x2="330" y2="70"/>
+        <line class="wire" x1="330" y1="70" x2="330" y2="180"/>
+        <line class="wire" x1="330" y1="180" x2="45" y2="180"/>
+        <text class="lbl-s" x="128" y="112" text-anchor="middle">INA226 的 IN+ → IN−</text>
+        <text class="lbl-s" x="188" y="200" text-anchor="middle">串进去的只有 0.1 Ω</text>
+
+        <!-- 右：电压表并联 -->
+        <text class="title-s" x="500" y="30">电压：并联</text>
+        <line class="wire" x1="520" y1="70" x2="520" y2="180"/>
+        <line x1="503" y1="70" x2="537" y2="70" stroke="var(--wire)" stroke-width="2.5"/>
+        <line x1="510" y1="80" x2="530" y2="80" stroke="var(--wire)" stroke-width="2.5"/>
+        <line class="dashv" x1="520" y1="70" x2="640" y2="70"/>
+        <line class="dashv" x1="640" y1="70" x2="640" y2="105"/>
+        <circle class="box" cx="640" cy="125" r="22"/>
+        <text class="lbl-v" x="640" y="131" text-anchor="middle">V</text>
+        <line class="dashv" x1="640" y1="145" x2="640" y2="180"/>
+        <line class="dashv" x1="640" y1="180" x2="520" y2="180"/>
+        <text class="lbl-s" x="670" y="130">VBS / GND</text>
+        <text class="lbl-s" x="580" y="200" text-anchor="middle">并在电池两端，几乎不取电流</text>
+      </svg>
+    </div>
+    <figcaption>同一条回路里：电流表要断开回路串进去，电压表要跨接在两点上。INA226 把这两件事做在同一个模块里，但接线仍是「电流串联、电压并联」。</figcaption>
+  </figure>
+
+  <div class="grid">
+    <div class="card">
+      <h2>电流怎么走</h2>
+      <p>电池 + → IN+ → 模块内 R100 → IN− → 负载 → 电池 −。电流方向反过来也能测，读数会变负。</p>
+    </div>
+    <div class="card">
+      <h2>电压怎么取</h2>
+      <p>VBS 接电池 +，GND 接电池 −，读到的就是路端电压。VBS 留 IN− 侧时，读到的比电池端少 I×0.1 Ω。</p>
+    </div>
+    <div class="card">
+      <h2>量程</h2>
+      <p>0.1 Ω 配 INA226 的 ±81.92 mV 分流电压，满量程 ±0.8192 A。实验最大 0.81 A 刚好在边缘，想留余量就换 R010。</p>
+    </div>
+  </div>
+
+  <h2 class="section">WAVGAT INA226 模块引脚</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>模块引脚</th><th>作用</th><th>接到</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">VCC</td><td>供电 2.7–5.5 V</td><td class="mono">T-Call 3V3</td></tr>
+        <tr><td class="mono">GND</td><td>电源地 / 电压负端</td><td class="mono">GND，同时接电池 −</td></tr>
+        <tr><td class="mono">SDA</td><td>I2C 数据</td><td class="mono">IO21</td></tr>
+        <tr><td class="mono">SCL</td><td>I2C 时钟</td><td class="mono">IO22</td></tr>
+        <tr><td class="mono">ALE</td><td>报警输出</td><td class="mono">不接</td></tr>
+        <tr><td class="mono">IN+</td><td>分流电阻高端</td><td class="mono">电池 +</td></tr>
+        <tr><td class="mono">IN−</td><td>分流电阻低端</td><td class="mono">负载（电阻箱）+</td></tr>
+        <tr><td class="mono">VBS</td><td>总线电压输入</td><td class="mono">电池 +（推荐飞线）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section">固件设置</h2>
+  <pre><span class="c"># ESP32_or_PICO/main.py</span>
+SHUNT_OHMS = 0.1          <span class="c"># 模块自带 R100</span>
+
+<span class="c"># VBS 飞线到电池 + 时：</span>
+BUS_SENSE = "battery"     <span class="c"># 直接读端电压，不做修正</span>
+
+<span class="c"># VBS 留在 IN− 侧（模块默认）时：</span>
+<span class="c"># BUS_SENSE = "after_shunt"   # 自动补 I × 0.1 Ω</span>
+
+<span class="c"># 换 R010（0.01 Ω）时：</span>
+<span class="c"># SHUNT_OHMS = 0.01       # 量程变 ±8.192 A</span></pre>
+
+  <div class="note">
+    <div><b>别忘了共地。</b>INA226 的 GND、电池负极、ESP32 的 GND 必须是同一个点。I2C 总线上还挂着板载 IP5306（地址 0x75），不要往这个地址写数据；INA226 默认地址 0x40，接好后扫描应看到 <span class="mono">0x40</span> 和 <span class="mono">0x75</span>。</div>
+  </div>
+</div>
