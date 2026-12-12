@@ -155,11 +155,13 @@ MAD（阈值下限 3 mV）标记可疑点，再用干净点重新拟合。`plot.
 
 ## 视频
 
-实验成果剪了两版 1080p 短片（源工程在 [`video/`](video/)，mp4 见 GitHub Release）：
+实验成果剪了两版 1080p 短片（源工程在 [`video/`](video/)，成片在
+[Release v1.0.0](https://github.com/muchen-xi/battery-ir-meter/releases/tag/v1.0.0)）：
 
-- 《电池内阻程序演示》72 s：程序如何替我们记录（系统架构、OLED 界面、自动记录引擎、
-  三轮拟合结果）；
-- 《电池内阻实验》70 s：物理原理讲解版。
+- [《电池内阻程序演示》72 s](https://github.com/muchen-xi/battery-ir-meter/releases/download/v1.0.0/battery-ir-program-72s.mp4)：
+  程序如何替我们记录（系统架构、OLED 界面、自动记录引擎、三轮拟合结果）；
+- [《电池内阻实验》70 s](https://github.com/muchen-xi/battery-ir-meter/releases/download/v1.0.0/battery-ir-physics-70s.mp4)：
+  物理原理讲解版。
 
 ## 目录结构
 
